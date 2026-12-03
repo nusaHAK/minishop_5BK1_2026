@@ -140,6 +140,7 @@
 
                 <div class="cart-summary-actions">
                     <a class="btn btn-primary btn-block" th:href="@{/shop}">Weiter einkaufen</a>
+                    <a class="btn btn-primary btn-block" th:href="@{/order/new}">Zur Kasse</a>
                     <form th:action="@{/cart/clear}" method="post">
                         <button class="btn btn-quiet btn-block" type="submit">Warenkorb leeren</button>
                     </form>
