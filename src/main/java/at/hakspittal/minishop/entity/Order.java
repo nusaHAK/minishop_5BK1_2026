@@ -76,10 +76,10 @@ public class Order {
     //      Man könnte die Liste auch weglassen, dann müsste man die Produkte über das
     //      Repository holen (z. B. orderProductRepository.findByOrder(order)).
     // NEU: mappedBy = "order" -> "order" ist der Name des Feldes in OrderProduct
-    //      (private Order order;), kein Schlüsselwort. Ohne mappedBy würde Hibernate
+    //      (private Order order;) Ohne mappedBy würde Hibernate
     //      eine zusätzliche Hilfstabelle anlegen.
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL) //order bei OrderProduct
     private List<OrderProduct> orderProducts = new ArrayList<>();
 
     // NEU: cascade = CascadeType.ALL -> was mit der Order passiert, passiert auch mit
