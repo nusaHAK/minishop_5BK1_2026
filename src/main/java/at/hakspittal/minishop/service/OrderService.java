@@ -129,4 +129,11 @@ public class OrderService {
         return user;
     }
 
+    //hinzugefügt von Lea: 
+    //holt alle bestellungen und gibt sie sortiert zurück
+    public List<Order> getOrdersForLoggedInUser() {
+        User user = getLoggedInUser();
+    return order_repo.findByUserOrderByIdDesc(user);
+}
+
 }

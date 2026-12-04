@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/header :: headTags('MiniShop - Meine Bestellungen')}"></th:block>
+</head>
+<body>
+
+    <header th:replace="~{fragments/header :: header('orders')}"></header>
+
+    <main class="container page">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Konto</p>
+                <h1>Konto von: <strong th:text="${username}">Benutzer</strong></h1>
+                <p class="page-subtitle">Ihre bisherigen Bestellungen im Überblick.</p>
+            </div>
+        </div>
+
+        <!-- # = Utility Object, ist ein Hilfsobjekt
+         wenn man .getOrders() nimmt könnte null zurückkommen was zu einem Fehler
+         (Null Pointer Exception) führen-->
+        <div th:if="${#lists.isEmpty(orders)}" class="card form-card">
+            <div class="form-body">
+                <p>Sie haben bisher noch keine Bestellungen aufgegeben.</p>
+                <div class="form-actions">
+                    <a class="btn btn-primary" th:href="@{/}">Zum Shop</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- unless = else / elseif-->
+        <div th:unless="${#lists.isEmpty(orders)}" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <section class="card form-card" th:each="order : ${orders}">
+                <div class="form-card-head">
+                    <div class="form-card-head-text">
+                        <h2 th:text="'Bestellung #' + ${order.id}">Bestellung #1</h2>
+                        <p th:if="${order.shippingAddress != null}"
+                           th:text="'Lieferadresse: ' + ${order.shippingAddress.name} + ', ' + ${order.shippingAddress.street} + ', ' + ${order.shippingAddress.zipCode} + ' ' + ${order.shippingAddress.city} + ', ' + ${order.shippingAddress.country}">
+                            Lieferadresse
+                        </p>
+                    </div>
+                </div>
+
+                <div class="form-body">
+                    <div class="table-scroll">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Produktbild</th>
+                                    <th>Produkt</th>
+                                    <th>Menge</th>
+                                    <th>Preis</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- op = Schleifenvariable -->
+                                <tr th:each="op : ${order.orderProducts}">
+                                    <td>
+                                        <img th:if="${not #strings.isEmpty(op.product.imageUrl)}"
+                                             th:src="${op.product.imageUrl}"
+                                             th:alt="${op.product.name}"
+                                             style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px;">
+                                        <span th:unless="${not #strings.isEmpty(op.product.imageUrl)}"
+                                              th:text="${#strings.toUpperCase(#strings.substring(op.product.name, 0, 1))}">P</span>
+                                    </td>
+                                    <td th:text="${op.product.name}">Produktname</td>
+                                    <td th:text="${op.quantity}">1</td>
+                                    <td class="cell-price"
+                                        th:text="${#numbers.formatDecimal(op.historicalPrice, 1, 'COMMA', 2, 'POINT') + ' €'}">0,00 €</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/header :: footer('Bestellung')}"></footer>
+
+</body>
+</html>

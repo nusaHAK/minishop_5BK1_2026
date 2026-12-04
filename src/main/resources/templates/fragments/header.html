@@ -7,7 +7,7 @@
      Navigationsleiste einbinden (gleiche Optik für Kunden- und Admin-Seiten):
          <header th:replace="~{fragments/header :: header('home')}"></header>
      Erlaubte Werte für 'active':
-         'home' | 'shop' | 'cart'                 -> Kunden-Navigation
+         'home' | 'shop' | 'cart' | 'orders'      -> Kunden-Navigation
          'admin-products' | 'admin-new'           -> Admin-Navigation
 
      Footer einbinden:
@@ -59,6 +59,8 @@
                        th:classappend="${active == 'admin-products'} ? 'is-active'">Produkte</a>
                     <a class="nav-link" th:href="@{/admin/products/new}"
                        th:classappend="${active == 'admin-new'} ? 'is-active'">Produkt hinzufügen</a>
+                    <!-- Bestellungen (Woche 3): -->
+                    <a class="nav-link" th:href="@{/order/order_customers}">Bestellungen</a>
                 </th:block>
 
                 <!-- Kunden-Shop -->
@@ -69,6 +71,10 @@
                        th:classappend="${active == 'shop'} ? 'is-active'">Shop</a>
                     <a class="nav-link" href="/cart" th:href="@{/cart}"
                        th:classappend="${active == 'cart'} ? 'is-active'">Warenkorb</a>
+                    <!-- Bestellungen (Woche 3): /order/** ist in der SecurityConfig nur für Eingeloggte,
+                         wer nicht eingeloggt ist, landet nach dem Klick auf der Login-Seite. -->
+                    <a class="nav-link" href="/order/order_customers" th:href="@{/order/order_customers}"
+                       th:classappend="${active == 'orders'} ? 'is-active'">Bestellungen</a>
                 </th:block>
 
             </nav>

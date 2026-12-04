@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/header :: headTags('MiniShop - Bestellung')}"></th:block>
+</head>
+<body>
+
+    <header th:replace="~{fragments/header :: header('cart')}"></header>
+
+    <main class="container page">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Checkout</p>
+                <h1>Bestellung abschließen</h1>
+                <p class="page-subtitle">Prüfen Sie Ihre Artikel und geben Sie Ihre Lieferadresse ein.</p>
+            </div>
+        </div>
+
+        <div class="admin-layout">
+            <!-- Links: Formular für die Lieferadresse -->
+            <section class="card form-card">
+                <div class="form-card-head">
+                    <div class="form-card-head-text">
+                        <h2>Lieferadresse</h2>
+                        <p>Wohin soll Ihre Bestellung geliefert werden?</p>
+                    </div>
+                </div>
+
+                <div class="form-body">
+                    <!-- Fehlermeldung aus dem OrderService (z. B. Warenkorb leer), wie in register.html -->
+                    <div th:if="${errorMessage}" class="alert alert-danger mb-4">
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+
+                    <!-- th:object + th:field wie in admin_product_form.html: Spring füllt damit das
+                         ShippingAddress-Objekt und zeigt bei Fehlern die Eingaben und Meldungen wieder an -->
+                    <form class="form" th:action="@{/order/confirmation}" th:object="${shippingAddress}" method="post">
+                        <div class="form-group">
+                            <label class="form-label" for="name">Name <span class="required">*</span></label>
+                            <input class="form-control" id="name" type="text" th:field="*{name}" required>
+                            <p class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="street">Straße und Hausnummer <span class="required">*</span></label>
+                            <input class="form-control" id="street" type="text" th:field="*{street}" required>
+                            <p class="form-error" th:if="${#fields.hasErrors('street')}" th:errors="*{street}"></p>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="zipCode">PLZ <span class="required">*</span></label>
+                                <input class="form-control" id="zipCode" type="text" th:field="*{zipCode}" required>
+                                <p class="form-error" th:if="${#fields.hasErrors('zipCode')}" th:errors="*{zipCode}"></p>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="city">Ort <span class="required">*</span></label>
+                                <input class="form-control" id="city" type="text" th:field="*{city}" required>
+                                <p class="form-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="country">Land <span class="required">*</span></label>
+                            <input class="form-control" id="country" type="text" th:field="*{country}" required>
+                            <p class="form-error" th:if="${#fields.hasErrors('country')}" th:errors="*{country}"></p>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-primary" type="submit">Kostenpflichtig bestellen</button>
+                            <a class="btn btn-secondary" th:href="@{/cart}">Zurück zum Warenkorb</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Rechts: Zusammenfassung der Artikel -->
+            <aside class="admin-aside">
+                <div class="card card-padded info-card">
+                    <div class="aside-card-head">
+                        <h2>Zusammenfassung Ihrer Artikel</h2>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Produktbild</th>
+                                    <th>Produkt</th>
+                                    <th>Menge</th>
+                                    <th>Preis</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${cartItemsView}">
+                                    <td>
+                                    <img th:if="${not #strings.isEmpty(item.product.imageUrl)}"
+                                         th:src="${item.product.imageUrl}"
+                                         th:alt="${item.product.name}"
+                                         style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px;">
+                                    <span th:unless="${not #strings.isEmpty(item.product.imageUrl)}"
+                                          th:text="${#strings.toUpperCase(#strings.substring(item.product.name, 0, 1))}">P</span>
+                                    </td>
+                                      <td th:text="${item.product.name}">Produktname</td>
+                                    <td th:text="${item.quantity}">1</td>
+                                    <td class="cell-price" th:text="${item.product.price + ' €'}">0.00 €</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="form-actions" style="justify-content: space-between;">
+                        <strong>Gesamt</strong>
+                        <strong th:text="${#numbers.formatDecimal(cartTotalView, 1, 'COMMA', 2, 'POINT') + ' €'}">0,00 €</strong>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/header :: footer('Bestellung')}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/header :: headTags('MiniShop - Bestellbestätigung')}"></th:block>
+</head>
+<body>
+
+    <header th:replace="~{fragments/header :: header('cart')}"></header>
+
+    <main class="container page">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Bestellung abgeschlossen</p>
+                <h1>Vielen Dank für Ihre Bestellung!</h1>
+                <p class="page-subtitle">
+                    Ihre Bestellung wurde erfolgreich erfasst. Hier finden Sie eine Übersicht Ihrer Daten und Artikel.
+                </p>
+            </div>
+        </div>
+
+        <div class="admin-layout">
+            <!-- Links: Lieferadresse als übersichtlicher Adressblock + Aktionen -->
+            <section class="card form-card">
+                <div class="form-card-head">
+                    <div class="form-card-head-text">
+                        <h2>Lieferadresse &amp; Nächste Schritte</h2>
+                        <p>Wohin Ihre Bestellung versendet wird</p>
+                    </div>
+                </div>
+
+                <div class="form-body">
+                    <div class="card card-padded" style="background: var(--surface-alt, #f8fafc); margin-bottom: 1.25rem;">
+                        <p style="margin: 0 0 0.35rem 0;"><strong th:text="${order.shippingAddress.name}">Max Mustermann</strong></p>
+                        <p style="margin: 0 0 0.25rem 0;" th:text="${order.shippingAddress.street}">Musterstraße 1</p>
+                        <p style="margin: 0 0 0.25rem 0;"
+                           th:text="${order.shippingAddress.zipCode + ' ' + order.shippingAddress.city}">9800 Spittal an der Drau</p>
+                        <p style="margin: 0;" th:text="${order.shippingAddress.country}">Österreich</p>
+                    </div>
+
+                    <p class="page-subtitle" style="margin-bottom: 1rem;">
+                        Sie können Ihre vergangenen Bestellungen jederzeit in Ihrem Kundenbereich einsehen.
+                    </p>
+
+                    <div class="form-actions">
+                        <a class="btn btn-primary" th:href="@{/order/order_customers}">Meine Bestellungen ansehen</a>
+                        <a class="btn btn-secondary" th:href="@{/shop}">Weiter einkaufen</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rechts: Zusammenfassung der Artikel -->
+            <aside class="admin-aside">
+                <div class="card card-padded info-card">
+                    <div class="aside-card-head">
+                        <h2>Bestellübersicht</h2>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Produktbild</th>
+                                    <th>Produkt</th>
+                                    <th>Menge</th>
+                                    <th>Preis</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${cartItemsView}">
+                                    <td>
+                                        <img th:if="${not #strings.isEmpty(item.product.imageUrl)}"
+                                             th:src="${item.product.imageUrl}"
+                                             th:alt="${item.product.name}"
+                                             style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px;">
+                                        <span th:unless="${not #strings.isEmpty(item.product.imageUrl)}"
+                                              th:text="${#strings.toUpperCase(#strings.substring(item.product.name, 0, 1))}">P</span>
+                                    </td>
+                                    <td th:text="${item.product.name}">Produktname</td>
+                                    <td th:text="${item.quantity}">1</td>
+                                    <td class="cell-price"
+                                        th:text="${#numbers.formatDecimal(item.product.price, 1, 'COMMA', 2, 'POINT') + ' €'}">0,00 €</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="form-actions" style="justify-content: space-between; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color, #e5e7eb);">
+                        <strong>Gesamtbetrag</strong>
+                        <strong th:text="${#numbers.formatDecimal(cartTotalView, 1, 'COMMA', 2, 'POINT') + ' €'}">0,00 €</strong>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/header :: footer('Bestellung')}"></footer>
+
+</body>
+</html>

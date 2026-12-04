@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 // unsere Entity, für die der Helfer arbeiten soll
 import at.hakspittal.minishop.entity.Order;
+import java.util.List;
+import at.hakspittal.minishop.entity.User;
 
 // WIRD im OrderService benutzt:
 //   order_repo.save(order);
@@ -23,6 +25,11 @@ import at.hakspittal.minishop.entity.Order;
 // Wiederholung der Kommentare (Funktionen) bringt didaktisch was!
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
-    // leer -> die geerbten Methoden reichen, wir brauchen keine eigenen Abfragen
+    List<Order> findByUserOrderByIdDesc(User user);
+    //hinnzugefügt von Lea = für alle Order des eingeloggten Users anzeigen
+    //WEgen dieser Zeile macht spring data eine Db Abfrage List<Order> = rückgabetyp
+    //findby = suche; user = Feld User , order by id = Nach id ordnen,desc = descending (absteigend)
 
 }
+
+
