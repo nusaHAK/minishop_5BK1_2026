@@ -2,10 +2,12 @@ package at.hakspittal.minishop.repository;
 
 // JpaRepository = der fertige Datenbank-Helfer von Spring 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 // unsere Entity, für die der Helfer arbeiten soll
 import at.hakspittal.minishop.entity.Order;
 import java.util.List;
+import java.util.Optional;
 import at.hakspittal.minishop.entity.User;
 
 // WIRD im OrderService benutzt:
@@ -29,6 +31,14 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     //hinnzugefügt von Lea = für alle Order des eingeloggten Users anzeigen
     //WEgen dieser Zeile macht spring data eine Db Abfrage List<Order> = rückgabetyp
     //findby = suche; user = Feld User , order by id = Nach id ordnen,desc = descending (absteigend)
+
+    // Lädt Kunden und Lieferadresse direkt mit, damit die Admin-Liste sie anzeigen kann.
+    @EntityGraph(attributePaths = {"user", "shippingAddress"})
+    List<Order> findAllByOrderByIdDesc();
+
+    // Lädt auch Bestellpositionen und Produkte für die Detailansicht in einem Zugriff.
+    @EntityGraph(attributePaths = {"user", "shippingAddress", "orderProducts", "orderProducts.product"})
+    Optional<Order> findDetailedById(Long id);
 
 }
 

@@ -1,6 +1,7 @@
 package at.hakspittal.minishop.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -135,5 +136,17 @@ public class OrderService {
         User user = getLoggedInUser();
     return order_repo.findByUserOrderByIdDesc(user);
 }
+
+    // Gibt Bestellungen für den Admin in absteigender Bestellnummer zurück.
+    @Transactional(readOnly = true)
+    public List<Order> getAllOrdersForAdmin() {
+        return order_repo.findAllByOrderByIdDesc();
+    }
+
+    // Holt eine Bestellung samt Adresse, Kunde, Positionen und Produktdaten.
+    @Transactional(readOnly = true)
+    public Optional<Order> getOrderDetails(Long id) {
+        return order_repo.findDetailedById(id);
+    }
 
 }

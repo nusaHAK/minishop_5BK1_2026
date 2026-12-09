@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Gemeinsame Meta-Angaben und Styles des MiniShops einbinden. -->
+    <th:block th:replace="~{fragments/header :: headTags('Bestelldetails')}"></th:block>
+</head>
+<body>
+
+    <!-- Navigation und aktive Admin-Kategorie setzen. -->
+    <header th:replace="~{fragments/header :: header('admin-orders')}"></header>
+
+    <main class="container page admin-page">
+        <!-- Bestellnummer und Rückweg zur Übersicht stehen am Seitenanfang. -->
+        <section class="admin-hero">
+            <div class="admin-hero-copy">
+                <p class="eyebrow">Administration · Bestelldetails</p>
+                <h1 th:text="'Bestellung #' + ${order.id}">Bestellung #1</h1>
+                <p class="page-subtitle"
+                   th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">01.01.2026 12:00</p>
+            </div>
+            <div class="admin-hero-actions">
+                <a class="btn btn-secondary" th:href="@{/admin/orders}">Zur Übersicht</a>
+                <!-- TODO Team 6: Rechnungserstellung anbinden und diesen Button aktivieren. -->
+                <button class="btn btn-primary" type="button" disabled
+                        title="Die Rechnungserstellung wird von Team 6 ergänzt.">Rechnung generieren</button>
+            </div>
+        </section>
+
+        <!-- Liefer- und Kundendaten kommen aus der gespeicherten Bestellung. -->
+        <section class="card form-card" style="margin-bottom: 1.5rem;">
+            <div class="form-card-head">
+                <div class="form-card-head-text">
+                    <h2>Kunde und Lieferadresse</h2>
+                    <p th:text="${order.user.username}">Kundenname</p>
+                </div>
+            </div>
+            <div class="form-body">
+                <dl class="detail-list">
+                    <div class="detail-row">
+                        <dt>Name</dt>
+                        <dd th:text="${order.shippingAddress.name}">Max Mustermann</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Straße</dt>
+                        <dd th:text="${order.shippingAddress.street}">Musterstraße 1</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Postleitzahl und Ort</dt>
+                        <dd th:text="${order.shippingAddress.zipCode + ' ' + order.shippingAddress.city}">9800 Spittal</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Land</dt>
+                        <dd th:text="${order.shippingAddress.country}">Österreich</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <!-- Bestellte Produkte werden mit Kaufpreis und Menge aufgelistet. -->
+        <section class="card table-card">
+            <div class="table-toolbar">
+                <div class="table-toolbar-title">
+                    <div>
+                        <h2>Bestellte Produkte</h2>
+                        <p class="table-toolbar-hint">Die Einzelpreise stammen aus dem gespeicherten Bestellzeitpunkt.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Produkt</th>
+                            <th>Menge</th>
+                            <th>Einzelpreis</th>
+                            <th>Positionssumme</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Für jede Position werden Menge, gespeicherter Preis und Summe gezeigt. -->
+                        <tr th:each="orderProduct, loop : ${order.orderProducts}">
+                            <td th:text="${orderProduct.product.name}">Produktname</td>
+                            <td th:text="${orderProduct.quantity}">1</td>
+                            <td class="cell-price"
+                                th:text="${#numbers.formatDecimal(orderProduct.historicalPrice, 1, 2) + ' €'}">0,00 €</td>
+                            <td class="cell-price"
+                                th:text="${#numbers.formatDecimal(lineTotals[loop.index], 1, 2) + ' €'}">0,00 €</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <!-- Gesamtsumme addiert die gerundeten Positionssummen. -->
+                        <tr>
+                            <th colspan="3">Gesamtsumme</th>
+                            <th class="cell-price" th:text="${#numbers.formatDecimal(orderTotal, 1, 2) + ' €'}">0,00 €</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer th:replace="~{fragments/header :: footer('Bestelldetails')}"></footer>
+
+</body>
+</html>

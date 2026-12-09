@@ -8,7 +8,7 @@
          <header th:replace="~{fragments/header :: header('home')}"></header>
      Erlaubte Werte für 'active':
          'home' | 'shop' | 'cart' | 'orders'      -> Kunden-Navigation
-         'admin-products' | 'admin-new'           -> Admin-Navigation
+         'admin-products' | 'admin-new' | 'admin-orders' -> Admin-Navigation
 
      Footer einbinden:
          <footer th:replace="~{fragments/header :: footer('Produktverwaltung')}"></footer> -->
@@ -42,7 +42,7 @@
          isAdmin schaltet nur die Link-Ziele um, nicht das Aussehen.
          ====================================================================== -->
     <header class="navbar" th:fragment="header(active)"
-            th:with="isAdmin=${active == 'admin-products' or active == 'admin-new'}">
+            th:with="isAdmin=${active == 'admin-products' or active == 'admin-new' or active == 'admin-orders'}">
         <div class="container navbar-inner">
 
             <a class="brand" th:href="${isAdmin} ? @{/admin/products} : @{/}">
@@ -59,8 +59,9 @@
                        th:classappend="${active == 'admin-products'} ? 'is-active'">Produkte</a>
                     <a class="nav-link" th:href="@{/admin/products/new}"
                        th:classappend="${active == 'admin-new'} ? 'is-active'">Produkt hinzufügen</a>
-                    <!-- Bestellungen (Woche 3): -->
-                    <a class="nav-link" th:href="@{/order/order_customers}">Bestellungen</a>
+                    <!-- Der Admin-Link öffnet die geschützte Übersicht aller Bestellungen. -->
+                    <a class="nav-link" th:href="@{/admin/orders}"
+                       th:classappend="${active == 'admin-orders'} ? 'is-active'">Bestellungen</a>
                 </th:block>
 
                 <!-- Kunden-Shop -->

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Gemeinsame Meta-Angaben und Styles des MiniShops einbinden. -->
+    <th:block th:replace="~{fragments/header :: headTags('Bestellungen verwalten')}"></th:block>
+</head>
+<body>
+
+    <!-- Die Navigation kennzeichnet den Bestellbereich als aktiv. -->
+    <header th:replace="~{fragments/header :: header('admin-orders')}"></header>
+
+    <main class="container page admin-page">
+        <!-- Überschrift und Erklärung der geschützten Admin-Seite. -->
+        <section class="admin-hero">
+            <div class="admin-hero-copy">
+                <p class="eyebrow">Administration</p>
+                <h1>Bestellungen</h1>
+                <p class="page-subtitle">Alle Bestellungen und ihre Kundinnen und Kunden im Überblick.</p>
+            </div>
+        </section>
+
+        <!-- Tabelle mit Bestellnummer, Datum, Kunde und Link zu den Details. -->
+        <div class="card table-card" th:if="${!#lists.isEmpty(orders)}">
+            <div class="table-toolbar">
+                <div class="table-toolbar-title">
+                    <div>
+                        <h2>Alle Bestellungen</h2>
+                        <p class="table-toolbar-hint">Eine Bestellnummer öffnet die zugehörigen Details.</p>
+                    </div>
+                </div>
+                <!-- Die Anzahl hilft, die Größe der Liste schnell zu erkennen. -->
+                <span class="badge badge-primary"
+                      th:text="${#lists.size(orders) + (#lists.size(orders) == 1 ? ' Bestellung' : ' Bestellungen')}">0 Bestellungen</span>
+            </div>
+
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Bestellnummer</th>
+                            <th>Datum</th>
+                            <th>Kunde</th>
+                            <th class="cell-actions">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Jede Bestellung wird als eigene Tabellenzeile angezeigt. -->
+                        <tr th:each="order : ${orders}">
+                            <td th:text="'#' + ${order.id}">#1</td>
+                            <td th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">01.01.2026 12:00</td>
+                            <td th:text="${order.user.username}">Kundenname</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn-small btn-secondary"
+                                       th:href="@{'/admin/orders/' + ${order.id}}">Bestellung ansehen</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Verständlicher Leerzustand, falls noch keine Bestellungen existieren. -->
+        <div class="card empty-state" th:if="${#lists.isEmpty(orders)}">
+            <h2>Noch keine Bestellungen vorhanden</h2>
+            <p>Bestellungen werden hier angezeigt, sobald Kundinnen oder Kunden eingekauft haben.</p>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/header :: footer('Bestellverwaltung')}"></footer>
+
+</body>
+</html>
