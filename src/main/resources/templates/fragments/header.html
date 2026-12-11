@@ -55,8 +55,11 @@
 
                 <!-- Admin-Bereich -->
                 <th:block th:if="${isAdmin}">
+                    <!-- Der öffentliche Katalog bleibt auch aus dem Admin-Bereich erreichbar. -->
+                    <a class="nav-link" th:href="@{/shop}">Produkte</a>
+                    <!-- Produktverwaltung bleibt als eigene, geschützte Admin-Seite erreichbar. -->
                     <a class="nav-link" th:href="@{/admin/products}"
-                       th:classappend="${active == 'admin-products'} ? 'is-active'">Produkte</a>
+                       th:classappend="${active == 'admin-products'} ? 'is-active'">Produktverwaltung</a>
                     <a class="nav-link" th:href="@{/admin/products/new}"
                        th:classappend="${active == 'admin-new'} ? 'is-active'">Produkt hinzufügen</a>
                     <!-- Der Admin-Link öffnet die geschützte Übersicht aller Bestellungen. -->

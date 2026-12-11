@@ -1,16 +1,20 @@
 <!DOCTYPE html>
+<!-- Das Template zeigt die gespeicherten Bestellungen für Administratoren. -->
+<!-- Der Thymeleaf-Namespace macht Attribute wie th:if und th:each verfügbar. -->
 <html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <!-- Gemeinsame Meta-Angaben und Styles des MiniShops einbinden. -->
+    <!-- Das Fragment setzt Seitentitel, Meta-Angaben und Stylesheet an einer Stelle. -->
     <th:block th:replace="~{fragments/header :: headTags('Bestellungen verwalten')}"></th:block>
 </head>
 <body>
 
-    <!-- Die Navigation kennzeichnet den Bestellbereich als aktiv. -->
+    <!-- th:replace fügt die gemeinsame Navigation ein.
+         Der Wert 'admin-orders' hebt den Bestellbereich im Menü hervor. -->
     <header th:replace="~{fragments/header :: header('admin-orders')}"></header>
 
+    <!-- Hauptbereich der Bestellübersicht. -->
     <main class="container page admin-page">
-        <!-- Überschrift und Erklärung der geschützten Admin-Seite. -->
+        <!-- Titel und kurzer Hinweis beschreiben den Inhalt dieser Seite. -->
         <section class="admin-hero">
             <div class="admin-hero-copy">
                 <p class="eyebrow">Administration</p>
@@ -19,8 +23,10 @@
             </div>
         </section>
 
-        <!-- Tabelle mit Bestellnummer, Datum, Kunde und Link zu den Details. -->
+        <!-- th:if prüft, ob die vom Controller übergebene Liste nicht leer ist.
+             Nur dann wird die Tabelle mit Bestellungen aufgebaut. -->
         <div class="card table-card" th:if="${!#lists.isEmpty(orders)}">
+            <!-- Die Werkzeugleiste fasst die Tabelle zusammen und zeigt ihre Anzahl. -->
             <div class="table-toolbar">
                 <div class="table-toolbar-title">
                     <div>
@@ -28,13 +34,16 @@
                         <p class="table-toolbar-hint">Eine Bestellnummer öffnet die zugehörigen Details.</p>
                     </div>
                 </div>
-                <!-- Die Anzahl hilft, die Größe der Liste schnell zu erkennen. -->
+                <!-- #lists.size zählt die Einträge.
+                     Der ?:-Ausdruck wählt Einzahl für 1, sonst die Mehrzahl. -->
                 <span class="badge badge-primary"
                       th:text="${#lists.size(orders) + (#lists.size(orders) == 1 ? ' Bestellung' : ' Bestellungen')}">0 Bestellungen</span>
             </div>
 
+            <!-- Bei schmalen Ansichten kann der Tabelleninhalt horizontal gescrollt werden. -->
             <div class="table-scroll">
                 <table class="table">
+                    <!-- thead enthält die Spaltennamen der darunter folgenden Bestelldaten. -->
                     <thead>
                         <tr>
                             <th>Bestellnummer</th>
@@ -44,13 +53,20 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Jede Bestellung wird als eigene Tabellenzeile angezeigt. -->
+                        <!-- th:each läuft alle Einträge in orders durch.
+                             order bezeichnet jeweils die aktuelle Bestellung in der Schleife. -->
                         <tr th:each="order : ${orders}">
+                            <!-- id ist die eindeutige Bestellnummer; das # ist nur ein sichtbares Präfix. -->
                             <td th:text="'#' + ${order.id}">#1</td>
+                            <!-- Das gespeicherte Datum wird als Tag.Monat.Jahr und Uhrzeit ausgegeben. -->
                             <td th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">01.01.2026 12:00</td>
+                            <!-- Über order.user wird der Benutzer dieser Bestellung geladen.
+                                 username zeigt sein Konto als Kundenkennung an. -->
                             <td th:text="${order.user.username}">Kundenname</td>
                             <td>
                                 <div class="table-actions">
+                                    <!-- Die aktuelle Bestell-ID wird an die Detailroute angehängt,
+                                         zum Beispiel /admin/orders/12 für Bestellung 12. -->
                                     <a class="btn btn-small btn-secondary"
                                        th:href="@{'/admin/orders/' + ${order.id}}">Bestellung ansehen</a>
                                 </div>
@@ -61,13 +77,15 @@
             </div>
         </div>
 
-        <!-- Verständlicher Leerzustand, falls noch keine Bestellungen existieren. -->
+        <!-- Diese Alternative wird nur bei einer leeren Bestellliste angezeigt.
+             #lists.isEmpty verhindert, dass eine leere Tabelle ohne Erklärung erscheint. -->
         <div class="card empty-state" th:if="${#lists.isEmpty(orders)}">
             <h2>Noch keine Bestellungen vorhanden</h2>
             <p>Bestellungen werden hier angezeigt, sobald Kundinnen oder Kunden eingekauft haben.</p>
         </div>
     </main>
 
+    <!-- Das Footer-Fragment fügt den gemeinsamen Abschluss der MiniShop-Seiten ein. -->
     <footer th:replace="~{fragments/header :: footer('Bestellverwaltung')}"></footer>
 
 </body>

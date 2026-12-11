@@ -1,5 +1,7 @@
+
 package at.hakspittal.minishop.controller;
 
+//genaue berechnung von Geldbeträgen
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -17,47 +19,125 @@ import at.hakspittal.minishop.entity.Order;
 import at.hakspittal.minishop.entity.OrderProduct;
 import at.hakspittal.minishop.service.OrderService;
 
-// Alle Routen unter /admin/** sind in der SecurityConfig auf ROLE_ADMIN beschränkt.
+// Alle Routen unter /admin/** sind in der SecurityConfig
+// auf ROLE_ADMIN beschränkt.
+
+// Hier wird die Grundadresse für deinen Controller festgelegt.
 @RequestMapping("/admin/orders")
 @Controller
 public class AdminOrderController {
-
+    
+    //// Speichert den OrderService, um Bestellungen abrufen
+    // zu können. 
     private final OrderService order_service;
 
-    // Der Service liefert Bestellungen und ihre gespeicherten Kaufpreise.
+    // Der Service liefert Bestellungen und ihre
+    // gespeicherten Kaufpreise.
     public AdminOrderController(OrderService orderService) {
+
+        //Spring Boot übergibt beim Erstellen des Controllers
+        //automatisch den benötigten OrderService.
         this.order_service = orderService;
     }
 
     // Zeigt alle Bestellungen mit der neuesten Bestellung zuerst.
-    @GetMapping
-    public String listOrders(Model model) {
-        List<Order> orders = order_service.getAllOrdersForAdmin();
+    //Diese Annotation legt fest, dass die Methode ausgeführt
+    //wird, wenn der Administrator folgende Seite aufruft:
+    //http://localhost:8080/admin/orders
 
-        // Die Liste enthält Bestellnummer, Datum und den Namen des Kunden.
+    //Da oben bereits @RequestMapping("/admin/orders") steht,
+    //musst du die Adresse nicht noch einmal angeben.
+    @GetMapping
+
+    // Methode zum Abrufen und Anzeigen aller Bestellungen.
+    public String listOrders(Model model)  {
+
+        //// Ruft alle Bestellungen über den Service ab
+        // und speichert sie in einer Liste.
+
+        //bedeutet, dass diese Liste mehrere Objekte
+        //vom Typ Order enthält.
+        List<Order> orders =
+                order_service.getAllOrdersForAdmin();
+
+        // Die Liste enthält Bestellnummer, Datum und
+        // den Namen des Kunden.
+
+        //damit übergeben wir die Liste an die html Datei
         model.addAttribute("orders", orders);
+
+        //Damit sagst man Spring Boot, welche HTML-Datei
+        //angezeigt werden soll.
         return "admin/admin_orders";
     }
 
-    // Zeigt die vollständigen Daten einer einzelnen Bestellung.
-    @GetMapping("/{id}")
-    public String showOrder(@PathVariable Long id, Model model) {
-        // Falls es die Bestellnummer nicht gibt, wird eine echte 404-Antwort geliefert.
-        Order order = order_service.getOrderDetails(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bestellung nicht gefunden"));
+    // Dynamische Route zum Anzeigen einer bestimmten
+    // Bestellung anhand ihrer ID.
 
-        // Positionen werden einzeln auf zwei Nachkommastellen gerundet.
+    //erstellt dynamische Routen, die auf eine bestimmte
+    //Bestellung verweisen. {id} ist ein Platzhalter
+    //für die Bestellnummer.
+    @GetMapping("/{id}")
+
+    //Damit wird die Bestellnummer aus der URL ausgelesen
+    //und in der Variable id gespeichert.
+    public String showOrder(@PathVariable Long id, Model model) {
+
+        // Falls es die Bestellnummer nicht gibt,
+        // wird eine echte 404-Antwort geliefert.
+
+        //Der Service sucht nach der Bestellung
+        //mit der übergebenen ID.
+        Order order = order_service.getOrderDetails(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Bestellung nicht gefunden"));
+
+        // Positionen werden einzeln auf zwei
+        // Nachkommastellen gerundet.
+
+        //Hier erstellt man eine leere Liste, in der die
+        //berechneten Summen der einzelnen Produktpositionen
+        //gespeichert werden.
         List<BigDecimal> lineTotals = new ArrayList<>();
+
+        //Die Gesamtsumme wird am Anfang auf 0 gesetzt
         BigDecimal orderTotal = BigDecimal.ZERO;
+
+        //for each schleife, Sie geht jedes bestellte Produkt
+        //innerhalb der Bestellung einzeln durch.
         for (OrderProduct orderProduct : order.getOrderProducts()) {
-            BigDecimal lineTotal = BigDecimal.valueOf(orderProduct.getHistoricalPrice())
-                    .multiply(BigDecimal.valueOf(orderProduct.getQuantity()))
+
+            //eigentliche preisberechnung
+
+            //gespeicherter kaupreis des produkts abgerufen
+            //weil sich preise ändern können
+            BigDecimal lineTotal = BigDecimal.valueOf(
+                    orderProduct.getHistoricalPrice())
+
+                    //Multipliziert zwei Zahlen miteinander.
+                    //getQuantity() Liefert die bestellte Menge
+                    //des Produkts.
+                    .multiply(BigDecimal.valueOf(
+                            orderProduct.getQuantity()))
+
+                    //Rundet das Ergebnis kaufmännisch
+                    //auf zwei Nachkommastellen.
                     .setScale(2, RoundingMode.HALF_UP);
+
+            //Positionssummen speichern und Gesamtsumme berechnen
+
+            //Fügt die gerade berechnete Positionssumme
+            //zur Liste hinzu.
             lineTotals.add(lineTotal);
+
+            //Addiert die aktuelle Positionssumme
+            //zur bisherigen Gesamtsumme.
             orderTotal = orderTotal.add(lineTotal);
         }
 
-        // Bestellung, Positionssummen und Gesamtsumme werden an das Template übergeben.
+        // Bestellung, Positionssummen und Gesamtsumme
+        // werden an das Template übergeben.
         model.addAttribute("order", order);
         model.addAttribute("lineTotals", lineTotals);
         model.addAttribute("orderTotal", orderTotal);
