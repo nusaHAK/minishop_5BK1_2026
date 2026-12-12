@@ -1,6 +1,7 @@
 
 package at.hakspittal.minishop.controller;
 
+import java.io.IOException;
 //genaue berechnung von Geldbeträgen
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -18,6 +19,8 @@ import org.springframework.web.server.ResponseStatusException;
 import at.hakspittal.minishop.entity.Order;
 import at.hakspittal.minishop.entity.OrderProduct;
 import at.hakspittal.minishop.service.OrderService;
+import at.hakspittal.minishop.service.PdfGeneratorService;
+import jakarta.servlet.http.HttpServletResponse;
 
 // Alle Routen unter /admin/** sind in der SecurityConfig
 // auf ROLE_ADMIN beschränkt.
@@ -27,17 +30,20 @@ import at.hakspittal.minishop.service.OrderService;
 @Controller
 public class AdminOrderController {
     
-    //// Speichert den OrderService, um Bestellungen abrufen
+    // Speichert den OrderService, um Bestellungen abrufen
     // zu können. 
     private final OrderService order_service;
+    //speichert PdfGeneratorService um PDF zu erstellen
+    private final PdfGeneratorService pdfGeneratorService;
 
     // Der Service liefert Bestellungen und ihre
     // gespeicherten Kaufpreise.
-    public AdminOrderController(OrderService orderService) {
+    public AdminOrderController(OrderService orderService, PdfGeneratorService pdfGeneratorService) {
 
         //Spring Boot übergibt beim Erstellen des Controllers
-        //automatisch den benötigten OrderService.
+        //automatisch den benötigten OrderService und pdfgeneratorservice
         this.order_service = orderService;
+        this.pdfGeneratorService = pdfGeneratorService;
     }
 
     // Zeigt alle Bestellungen mit der neuesten Bestellung zuerst.
@@ -143,4 +149,22 @@ public class AdminOrderController {
         model.addAttribute("orderTotal", orderTotal);
         return "admin/admin_order_detail";
     }
+
+    // http://localhost:8080/admin/orders/{id}/pdf
+    @GetMapping("/{id}/pdf")
+    public void downloadInvoicePdf(@PathVariable Long id, HttpServletResponse response) throws IOException {
+        
+        // Dem Browser mitteilen, dass die Antwort eine PDF-Datei ist
+        response.setContentType("application/pdf");
+
+        // Erzwingt den direkten Download der Datei mit der Bestellnummer im Dateinamen
+        String headerKey = "Content-Disposition";
+        String headerValue = "attachment; filename=Rechnung_" + id + ".pdf";
+        response.setHeader(headerKey, headerValue);
+
+        // PDF-Erstellung für genau diese Bestell-ID an deinen Service übergeben
+        this.pdfGeneratorService.export(response, id);
+    }
 }
+
+

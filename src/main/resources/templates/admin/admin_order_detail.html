@@ -31,8 +31,9 @@
                 <!-- TODO Team 6: Rechnungserstellung anbinden und diesen Button aktivieren. -->
                 <!-- type="button" löst noch keine Anfrage aus; disabled verhindert den Klick.
                      Team 6 kann später die Rechnungserstellung mit diesem Button verbinden. -->
-                <button class="btn btn-primary" type="button" disabled
-                        title="Die Rechnungserstellung wird von Team 6 ergänzt.">Rechnung generieren</button>
+                <form th:action="@{/admin/orders/{id}/pdf(id=${order.id})}" method="get" style="display: inline;">
+                    <button class="btn btn-primary" type="submit">Rechnung herunterladen</button>
+                </form>
             </div>
         </section>
 

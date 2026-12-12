@@ -62,7 +62,7 @@
                         <!-- 2. Wenn EINGELOGGT: Je nach Rolle passenden Bereich + Logout anzeigen -->
                         <th:block sec:authorize="isAuthenticated()">
                             <a class="btn btn-primary" sec:authorize="hasRole('CUSTOMER')" href="/shop" th:href="@{/shop}">Zum Shop</a>
-                            <a class="btn btn-primary" sec:authorize="hasRole('ADMIN')" href="/admin" th:href="@{/admin}">Zum Admin-Bereich</a>
+                            <a class="btn btn-primary" sec:authorize="hasRole('ADMIN')" href="/admin" th:href="@{/admin/products}">Zum Admin-Bereich</a>
 
                             <form th:action="@{/logout}" method="post" style="display:inline;">
                                 <button type="submit" class="btn btn-secondary">Logout</button>
