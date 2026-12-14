@@ -71,6 +71,9 @@
                             </tbody>
                         </table>
                     </div>
+                    <form th:action="@{/order/{id}/pdf(id=${order.id})}" method="get" style="display: inline;">
+                        <button class="btn btn-primary" type="submit">Rechnung herunterladen</button>
+                    </form>
                 </div>
             </section>
         </div>

@@ -2,15 +2,19 @@ package at.hakspittal.minishop.service;
 
 import java.awt.Color;
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
+import com.lowagie.text.BadElementException;
 import com.lowagie.text.Document;
 import com.lowagie.text.Element;
 import com.lowagie.text.Font;
 import com.lowagie.text.FontFactory;
+import com.lowagie.text.Image;
 import com.lowagie.text.PageSize;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
@@ -30,6 +34,9 @@ import jakarta.servlet.http.HttpServletResponse;
 @Service
 public class PdfGeneratorService {
 
+    // Pfad im Classpath (entspricht src/main/resources/static/images/logo.png)
+    private static final String LOGO_CLASSPATH = "static/images/logo.png";
+
     // Repositories für den Datenbankzugriff auf Bestellungen und Bestellpositionen
     private final OrderRepository orderRepository;
     private final OrderProductRepository orderProductRepository;
@@ -45,7 +52,7 @@ public class PdfGeneratorService {
      * und schreibt sie direkt in den OutputStream der HTTP-Antwort.
      */
     public void export(HttpServletResponse response, Long orderId) throws IOException {
-        
+
         // 1. Gewünschte Bestellung anhand ihrer ID aus der Tabelle 'orders' laden
         // Falls die ID nicht existiert, wird eine Exception geworfen
         Order order = orderRepository.findById(orderId)
@@ -58,7 +65,7 @@ public class PdfGeneratorService {
 
         // 3. Neues DIN-A4-Dokument mit 40pt Seitenrand erstellen (try-with-resources schließt es am Ende automatisch)
         try (Document document = new Document(PageSize.A4, 40, 40, 40, 40)) {
-            
+
             // Verknüpft das PDF-Dokument direkt mit dem Browser-Download-Stream
             PdfWriter.getInstance(document, response.getOutputStream());
             document.open();
@@ -69,10 +76,30 @@ public class PdfGeneratorService {
             Font fontBold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12);
             Font fontParagraph = FontFactory.getFont(FontFactory.HELVETICA, 12);
 
-            // --- ABSCHNITT 1: Shop-Name / Firmenkopf ---
-            Paragraph shopHeader = new Paragraph("MiniShop 5BK1", fontShop);
-            shopHeader.setAlignment(Paragraph.ALIGN_RIGHT); // Rechtsbündig oben platzieren
-            document.add(shopHeader);
+            // --- ABSCHNITT 1: SUS-Logo & Shop-Name / Firmenkopf ---
+            PdfPTable headerTable = new PdfPTable(2);
+            headerTable.setWidthPercentage(100);
+            headerTable.setWidths(new float[]{1f, 3f});
+
+            PdfPCell logoCell = new PdfPCell();
+            logoCell.setBorder(PdfPCell.NO_BORDER);
+            logoCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+
+            Image logo = loadLogoImage(45f); // Max. Höhe 45pt
+            if (logo != null) {
+                logoCell.addElement(logo);
+            }
+            headerTable.addCell(logoCell);
+
+            PdfPCell shopCell = new PdfPCell();
+            shopCell.setBorder(PdfPCell.NO_BORDER);
+            shopCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            Paragraph shopHeader = new Paragraph("SUS Shopping", fontShop);
+            shopHeader.setAlignment(Paragraph.ALIGN_RIGHT);
+            shopCell.addElement(shopHeader);
+            headerTable.addCell(shopCell);
+
+            document.add(headerTable);
 
             // --- ABSCHNITT 2: Rechnungsnummer & Bestelldatum ---
             Paragraph title = new Paragraph("Rechnung Nr.: RE-" + order.getId(), fontTitle);
@@ -156,6 +183,24 @@ public class PdfGeneratorService {
             totalParagraph.setAlignment(Paragraph.ALIGN_RIGHT);
             totalParagraph.setSpacingBefore(15);
             document.add(totalParagraph);
+        }
+    }
+
+    /**
+     * Lädt das Logo aus dem Classpath und skaliert es proportional auf die gewünschte Maximalhöhe.
+     */
+    private Image loadLogoImage(float maxHeight) throws IOException {
+        ClassPathResource resource = new ClassPathResource(LOGO_CLASSPATH);
+        if (!resource.exists()) {
+            return null;
+        }
+        try (InputStream is = resource.getInputStream()) {
+            byte[] bytes = is.readAllBytes();
+            Image img = Image.getInstance(bytes);
+            img.scaleToFit(140f, maxHeight);
+            return img;
+        } catch (BadElementException e) {
+            throw new IOException("Logo-Bild konnte nicht als PDF-Element geladen werden.", e);
         }
     }
 }

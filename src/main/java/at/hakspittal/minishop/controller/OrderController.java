@@ -1,5 +1,6 @@
 package at.hakspittal.minishop.controller;
 
+import java.io.IOException;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import at.hakspittal.minishop.entity.CartItem;
@@ -18,6 +20,8 @@ import at.hakspittal.minishop.entity.Order;
 import at.hakspittal.minishop.entity.ShippingAddress;
 import at.hakspittal.minishop.service.CartService;
 import at.hakspittal.minishop.service.OrderService;
+import at.hakspittal.minishop.service.PdfGeneratorService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
@@ -30,9 +34,12 @@ public class OrderController {
     //Cart Service wird benötigt, da die aktuellen Daten aus dem Warenkorb dort liegen
     private final CartService cart_service;
 
-    public OrderController(OrderService order_service, CartService cart_service) {
+    private final PdfGeneratorService pdfGeneratorService;
+
+    public OrderController(OrderService order_service, CartService cart_service, PdfGeneratorService pdfGeneratorService) {
         this.order_service = order_service;
         this.cart_service = cart_service;
+        this.pdfGeneratorService = pdfGeneratorService;
     }
 
     @GetMapping("order/new")
@@ -116,7 +123,22 @@ public class OrderController {
         }
     }
 
+
+    @GetMapping("/order/{id}/pdf")
+    public void downloadCustomerInvoicePdf(@PathVariable Long id,
+                                        HttpServletResponse response) throws IOException {
+        // 1. Prüfen, ob die Bestellung wirklich dem eingeloggten Kunden gehört
+        order_service.getOwnedOrderForLoggedInUser(id);
+
+        // 2. PDF-Antwort vorbereiten und erzeugen
+        response.setContentType("application/pdf");
+        response.setHeader("Content-Disposition", "attachment; filename=Rechnung_" + id + ".pdf");
+
+        this.pdfGeneratorService.export(response, id);
+    }
+
 }
+
     
 
 

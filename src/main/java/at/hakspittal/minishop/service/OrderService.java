@@ -3,10 +3,12 @@ package at.hakspittal.minishop.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import at.hakspittal.minishop.entity.CartItem;
 import at.hakspittal.minishop.entity.Order;
@@ -147,6 +149,26 @@ public class OrderService {
     @Transactional(readOnly = true)
     public Optional<Order> getOrderDetails(Long id) {
         return order_repo.findDetailedById(id);
+    }
+
+    // Holt eine Bestellung nur, wenn sie dem aktuell eingeloggten User gehört.
+    @Transactional(readOnly = true)
+    public Order getOwnedOrderForLoggedInUser(Long orderId) {
+        User currentUser = getLoggedInUser();
+
+        Order order = order_repo.findDetailedById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Bestellung nicht gefunden"));
+
+        
+        if (order.getUser() == null || !order.getUser().getId().equals(currentUser.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Kein Zugriff auf diese Bestellung");
+        }
+
+        return order;
     }
 
 }
