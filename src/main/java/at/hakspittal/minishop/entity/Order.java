@@ -11,6 +11,8 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -104,6 +106,16 @@ public class Order {
     //      Die Products (z. B. "Maus, 19,90 €") müssen schon in der DB existieren.
     //      Löschen: wird die Order gelöscht, werden ihre OrderProducts mitgelöscht.
 
+    // Für das Payment zusätzlichen Tabellenspalten
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaymentMethod paymentMethod = PaymentMethod.DUMMY;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaymentStatus paymentStatus = PaymentStatus.PENDING;
+
+    private String paymentReference;
 
 
     // Standardkonstruktor
@@ -116,7 +128,9 @@ public class Order {
     public Order(User user, ShippingAddress shippingAddress) {
         this.user = user;
         this.shippingAddress = shippingAddress;
-        this.orderDate = LocalDateTime.now(); 
+        this.orderDate = LocalDateTime.now();
+        this.paymentMethod = PaymentMethod.DUMMY;
+        this.paymentStatus = PaymentStatus.PENDING;
     }
 
     // Getter & Setter
@@ -158,5 +172,29 @@ public class Order {
 
     public void setOrderProducts(List<OrderProduct> orderProducts) {
         this.orderProducts = orderProducts;
+    }
+
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public PaymentStatus getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(PaymentStatus paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
+
+    public String getPaymentReference() {
+        return paymentReference;
+    }
+
+    public void setPaymentReference(String paymentReference) {
+        this.paymentReference = paymentReference;
     }
 }

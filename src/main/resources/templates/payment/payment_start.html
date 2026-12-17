@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Kopfdaten einbinden -->
+    <th:block th:replace="~{fragments/header :: headTags('MiniShop - Zahlung starten')}"></th:block>
+</head>
+<body>
+
+    <!-- Kopfzeile einbinden -->
+    <header th:replace="~{fragments/header :: header('cart')}"></header>
+
+    <main class="container page">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Payment</p>
+                <!-- Bestellnummer anzeigen -->
+                <h1>Zahlung für Bestellung #<span th:text="${order.id}">1</span></h1>
+                <p class="page-subtitle">Wählen Sie eine Zahlungsart und starten Sie den Zahlungsvorgang.</p>
+            </div>
+        </div>
+
+        <section class="card form-card">
+            <div class="form-body">
+                <!-- Fehlermeldung anzeigen, falls vorhanden -->
+                <div th:if="${errorMessage}" class="alert alert-danger mb-4">
+                    <span th:text="${errorMessage}"></span>
+                </div>
+
+                <!-- Aktuellen Zahlungsstatus anzeigen -->
+                <p><strong>Aktueller Zahlungsstatus:</strong> <span th:text="${order.paymentStatus}">PENDING</span></p>
+
+                <!-- Formular zum Starten der Zahlung -->
+                <form class="form" th:action="@{/payment/start/{id}(id=${order.id})}" method="post">
+                    <div class="form-group">
+                        <label class="form-label" for="paymentMethod">Zahlungsmethode</label>
+                        <!-- Auswahl zwischen Dummy-Payment und PayPal Sandbox -->
+                        <select class="form-control" id="paymentMethod" name="paymentMethod">
+                            <option value="DUMMY" th:selected="${order.paymentMethod?.name() == 'DUMMY'}">
+                                Dummy-Payment (Simulation)
+                            </option>
+                            <option value="PAYPAL" th:selected="${order.paymentMethod?.name() == 'PAYPAL'}">
+                                PayPal Sandbox
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Zahlung starten</button>
+                        <a class="btn btn-secondary" th:href="@{/order/order_customers}">Zu meinen Bestellungen</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Fußzeile einbinden -->
+    <footer th:replace="~{fragments/header :: footer('Payment')}"></footer>
+
+</body>
+</html>

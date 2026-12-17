@@ -88,9 +88,10 @@ public class OrderController {
         //Bestellung über den OrderService speichern
         //createOrder meldet Probleme (z. B. leerer Warenkorb, Produkt inzwischen gelöscht) mit einer
         //IllegalArgumentException -> abfangen wie in AuthController.processRegistration
+
+        Order order; // NEU: Variable außerhalb vom try-Block anlegen, damit wir unten auf order.getId() zugreifen können
         try {
-            Order order = order_service.createOrder(shippingAddress, items);
-            model.addAttribute("order", order);
+            order = order_service.createOrder(shippingAddress, items); // GEÄNDERT: ohne "Order " davor und ohne model.addAttribute
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
             return "order/order_form";
@@ -99,8 +100,8 @@ public class OrderController {
         // Warenkorb nach dem Bestellen leeren
         cart_service.clear(session);
 
-        //Seitennamen laut Projektvereinbarung: templates/order/order_confirm.html
-        return "order/order_confirm";
+        // GEÄNDERT: statt "order/order_confirm" jetzt Weiterleitung zur Zahlungsseite
+        return "redirect:/payment/start/" + order.getId();
     }
 
     @GetMapping("/order/order_customers")

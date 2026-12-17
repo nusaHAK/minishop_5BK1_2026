@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Kopfdaten einbinden -->
+    <th:block th:replace="~{fragments/header :: headTags('MiniShop - Zahlung erfolgreich')}"></th:block>
+</head>
+<body>
+
+    <!-- Kopfzeile einbinden -->
+    <header th:replace="~{fragments/header :: header('cart')}"></header>
+
+    <main class="container page">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Bestätigung</p>
+                <!-- Überschrift bei erfolgreicher Zahlung -->
+                <h1>Zahlung erfolgreich</h1>
+                <p class="page-subtitle">
+                    Ihre Zahlung für Bestellung #<span th:text="${order.id}">1</span> wurde erfolgreich verarbeitet.
+                </p>
+            </div>
+        </div>
+
+        <section class="card card-padded">
+            <!-- Zahlungsdaten ausgeben -->
+            <p><strong>Zahlungsart:</strong> <span th:text="${order.paymentMethod}">DUMMY</span></p>
+            <p><strong>Zahlungsstatus:</strong> <span th:text="${order.paymentStatus}">PAID</span></p>
+            <p th:if="${order.paymentReference}">
+                <strong>Referenz:</strong> <span th:text="${order.paymentReference}">REF-123</span>
+            </p>
+
+            <div class="form-actions" style="margin-top: 1.25rem;">
+                <a class="btn btn-primary" th:href="@{/order/order_customers}">Meine Bestellungen ansehen</a>
+                <a class="btn btn-secondary" th:href="@{/shop}">Weiter einkaufen</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Fußzeile einbinden -->
+    <footer th:replace="~{fragments/header :: footer('Zahlung erfolgreich')}"></footer>
+
+</body>
+</html>
