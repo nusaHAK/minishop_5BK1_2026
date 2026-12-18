@@ -3,6 +3,11 @@ package at.hakspittal.minishop.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Locale;
+import java.util.UUID;
+
+import org.springframework.transaction.annotation.Transactional;
+
 import at.hakspittal.minishop.entity.Role;
 import at.hakspittal.minishop.entity.User;
 import at.hakspittal.minishop.repository.UserRepository;
@@ -59,6 +64,7 @@ public class UserService {
      * wenn Benutzername und E-Mail noch nicht in der Datenbank vorhanden sind.
      */
     public void createUserIfNotExists(String username, String email, String rawPassword, Role role) {
+
         if (!userRepository.existsByUsername(username) && !userRepository.existsByEmail(email)) {
             User user = new User();
             user.setUsername(username);
@@ -70,5 +76,57 @@ public class UserService {
 
             userRepository.save(user);
         }
+
+    }
+    @Transactional
+    public User findOrCreateOAuthUser(String registrationId, String providerId, String email, String preferredUsername) {
+        if (email != null && !email.isBlank()) {
+            var existingByEmail = userRepository.findByEmail(email.trim());
+            if (existingByEmail.isPresent()) {
+                return existingByEmail.get();
+            }
+        }
+
+        String resolvedEmail = (email != null && !email.isBlank())
+                ? email.trim()
+                : registrationId + "_" + providerId + "@oauth.local";
+
+        var existingByFallbackEmail = userRepository.findByEmail(resolvedEmail);
+        if (existingByFallbackEmail.isPresent()) {
+            return existingByFallbackEmail.get();
+        }
+
+        String baseUsername = sanitizeUsername(
+                (preferredUsername != null && !preferredUsername.isBlank())
+                        ? preferredUsername
+                        : (email != null && email.contains("@"))
+                                ? email.substring(0, email.indexOf('@'))
+                                : registrationId + "_" + providerId
+        );
+
+        String candidateUsername = baseUsername;
+        int suffix = 1;
+        while (userRepository.existsByUsername(candidateUsername)) {
+            candidateUsername = baseUsername + "_" + suffix++;
+        }
+
+        User newUser = new User();
+        newUser.setUsername(candidateUsername);
+        newUser.setEmail(resolvedEmail);
+        newUser.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+        newUser.setRole(Role.CUSTOMER);
+        newUser.setEnabled(true);
+
+        return userRepository.save(newUser);
+    }
+
+    private String sanitizeUsername(String raw) {
+        String cleaned = raw.toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9._-]", "_")
+                .replaceAll("_+", "_");
+        if (cleaned.isBlank()) {
+            cleaned = "user";
+        }
+        return cleaned.length() > 40 ? cleaned.substring(0, 40) : cleaned;
     }
 }

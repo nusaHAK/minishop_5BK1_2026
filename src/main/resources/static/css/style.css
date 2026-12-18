@@ -2521,3 +2521,32 @@ textarea:focus {
     font-size: 0.9rem;
     text-align: center;
 }
+
+.oauth-login {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.oauth-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #1f2328;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.oauth-btn:hover {
+    background-color: #f6f8fa;
+}
+
+.oauth-icon {
+    flex-shrink: 0;
+}
